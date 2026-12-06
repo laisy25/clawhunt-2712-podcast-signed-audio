@@ -6,6 +6,6 @@
 - head commit: `182ad3c8b7c5` (Pin test-only S3 credentials so CI verifies the same signature key)
 - started: 2026-12-06T02:45:38Z
 - job: PostgreSQL 16 service container -> `alembic upgrade head` -> `python -m pytest`
-  (131 tests, including the migration tests and the moto S3 loopback tests)
+  (132 tests, including the migration tests and the moto S3 loopback tests)
 
 A local equivalent (`python -m pytest`) is recorded in `evidence/tests.txt`.

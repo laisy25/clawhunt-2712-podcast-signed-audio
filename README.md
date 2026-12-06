@@ -44,6 +44,10 @@ enclosure 与外部播客平台一个**稳定外链**，每次请求 302 到新�
 
 `ext` 与节目登记的 `audio_ext` 忽略大小写比对，避免 `EP01.MP3` 这类抓取器写法失效。
 
+关于 `Content-Type` 的两层语义：**302 响应头**上的 `Content-Type` 取自节目登记（缺省按扩展名映射），
+供不跟随跳转的抓取器判断类型；**对象存储响应**上的 `Content-Type` 是上传时写入的对象元数据，
+由 `evidence/unsigned-access.txt` 里签名 GET 的 200 响应证明。两处都为 `audio/mpeg`（或该节目的实际类型）。
+
 ## 2. 数据与配置来源
 
 | 数据 / 配置 | 来源 | 获取方式 |
@@ -124,6 +128,8 @@ python scripts/make_http_transcript.py --out evidence/http-transcript.txt
 - `deploy/bucket-policy-private.json`：`Deny` 所有**没有 SigV4 查询签名**的对象读取
   （`s3:signatureversion != AWS4-HMAC-SHA256`），以及明文传输、公开 ACL 变更；唯一 `Allow`
   给到播客应用角色，范围收敛到 `podcast/*` 前缀。
+- `deploy/rate-limit.json`：限流清单（60 次/分钟、60 秒窗口、键为盐+IP 哈希、超限 429 且不写日志），
+  运行时由 `PODCAST_RATE_LIMIT_*` 环境变量取同一组默认值，`tests/test_config.py` 会校验清单与代码默认值一致。
 - `deploy/block-public-access.json`：四个开关全开（阻止公开 ACL、忽略既有公开 ACL、阻止公开
   桶策略、限制公开桶）。
 - 渲染成客户实际桶名：

@@ -1,0 +1,27 @@
+{
+  "stableLink": {
+    "limitPerMinute": 60,
+    "windowSeconds": 60,
+    "keyScheme": "sha256(salt|client-ip)[:32]",
+    "saltEnv": "PODCAST_IP_HASH_SALT",
+    "limitEnv": "PODCAST_RATE_LIMIT_PER_MINUTE",
+    "backendEnv": "PODCAST_RATE_LIMIT_BACKEND",
+    "backends": [
+      "postgres",
+      "redis"
+    ],
+    "countedStatuses": [
+      302,
+      404
+    ],
+    "notCountedStatuses": [
+      429
+    ],
+    "onExceed": {
+      "status": 429,
+      "retryAfter": true,
+      "logRequest": false
+    }
+  },
+  "notes": "Runtime reads these values from environment variables; this manifest is the reviewed list of the agreed defaults."
+}

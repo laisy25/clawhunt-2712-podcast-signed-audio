@@ -35,6 +35,21 @@ def test_settings_loads_from_environment(settings):
     assert settings.s3_bucket == "podcast-private-test"
 
 
+def test_rate_limit_manifest_matches_the_code_defaults(settings):
+    import json
+    from pathlib import Path
+
+    manifest = json.loads(
+        (Path(__file__).resolve().parents[1] / "deploy" / "rate-limit.json").read_text(
+            encoding="utf-8"
+        )
+    )["stableLink"]
+    assert manifest["limitPerMinute"] == settings.rate_limit_per_minute == 60
+    assert manifest["windowSeconds"] == 60
+    assert settings.rate_limit_backend in manifest["backends"]
+    assert manifest["onExceed"]["status"] == 429
+
+
 def test_settings_is_frozen(settings):
     with pytest.raises(Exception):
         settings.play_url_ttl_seconds = 1  # type: ignore[misc]
