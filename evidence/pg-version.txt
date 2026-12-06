@@ -1,0 +1,11 @@
+PostgreSQL server version:
+PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+
+migration revision in the test database:
+[('2712a1',)]
+
+alembic current output:
+2712a1 (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+

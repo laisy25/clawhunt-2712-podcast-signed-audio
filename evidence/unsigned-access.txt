@@ -1,0 +1,23 @@
+podcast audio delivery - private bucket probe
+generated_at: 2026-12-06T02:39:03.669479+00:00
+object store endpoint: http://127.0.0.1:61473 (moto, S3-compatible, loopback)
+bucket: podcast-private-probe   object: podcast/2026/probe-episode.mp3   bytes: 522
+
+[PASS] unsigned GET is rejected -- status=403 content-length=0
+[PASS] unsigned HEAD is rejected -- status=403
+[PASS] unsigned response carries no object bytes -- received 0 bytes
+[PASS] presigned GET returns the audio -- status=200 bytes=522 content-type=audio/mpeg
+[PASS] presigned URL carries a valid SigV4 signature -- X-Amz-Expires=600 scope=20261206/us-east-1/s3/aws4_request
+[PASS] tampering with X-Amz-Expires breaks the signature -- independent re-computation of the HMAC chain
+[PASS] stable link redirects with a 10-minute signature -- status=302 location-expires=600s
+[PASS] following the redirect fetches the audio from the private bucket -- status=200 bytes=522 content-type=audio/mpeg
+[PASS] bucket policy denies reads without a SigV4 query signature -- statement=DenyObjectReadWithoutSigV4QuerySignature
+[PASS] bucket policy has no public Allow -- 0 found
+[PASS] block public access enables all four switches -- BlockPublicAcls=True, IgnorePublicAcls=True, BlockPublicPolicy=True, RestrictPublicBuckets=True
+[PASS] allow statement is scoped to the podcast prefix -- arn:aws:s3:::<bucket>/podcast/*
+[PASS] stable-link request was logged with a masked address -- rows=[('probe-episode', 302, '198.51.100.0/24')]
+
+summary: 13/13 checks passed
+note: the local S3-compatible endpoint (moto) does not verify SigV4 signatures;
+      signature forgery is therefore proven with the independent verifier
+      in scripts/verify_presign.py, not by asking the object store.

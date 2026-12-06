@@ -1,0 +1,7 @@
+fastapi==0.141.1
+uvicorn==0.52.4
+SQLAlchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+boto3==1.44.19
+redis==5.3.1

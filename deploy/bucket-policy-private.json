@@ -1,0 +1,76 @@
+{
+  "Version": "2012-10-17",
+  "Id": "podcast-audio-private-bucket",
+  "Statement": [
+    {
+      "Sid": "DenyObjectReadWithoutSigV4QuerySignature",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__BUCKET__/podcast/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "s3:signatureversion": "AWS4-HMAC-SHA256"
+        }
+      }
+    },
+    {
+      "Sid": "DenyPlaintextReadOfAudio",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__BUCKET__/podcast/*"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:SecureTransport": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DenyPublicAclChanges",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:PutBucketAcl",
+        "s3:PutObjectAcl",
+        "s3:PutBucketPolicy"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__BUCKET__",
+        "arn:aws:s3:::__BUCKET__/*"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:x-amz-acl": [
+            "public-read",
+            "public-read-write",
+            "authenticated-read"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "AllowPodcastAppRoleToSignReads",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::__ACCOUNT_ID__:role/podcast-audio-app"
+      },
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__BUCKET__/podcast/*"
+      ]
+    }
+  ]
+}
