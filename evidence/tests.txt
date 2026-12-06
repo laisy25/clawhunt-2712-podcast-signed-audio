@@ -1,6 +1,6 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=3800825951
+Using --randomly-seed=2894931447
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2712
 configfile: pytest.ini
 testpaths: tests
@@ -8,18 +8,18 @@ plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 collected 131 items
 
-tests\test_bucket_policy.py ..........                                   [  7%]
-tests\test_presign_signature.py ........                                 [ 13%]
-tests\test_config.py .................                                   [ 26%]
-tests\test_app_surface.py .....                                          [ 30%]
-tests\test_request_log.py .....................                          [ 46%]
-tests\test_rate_limit_postgres.py .........                              [ 53%]
-tests\test_rate_limit_redis.py ......                                    [ 58%]
-tests\test_stable_link.py ..................                             [ 71%]
-tests\test_migration.py ......                                           [ 76%]
-tests\test_docs_and_dependencies.py ........                             [ 82%]
-tests\test_unsigned_bucket_access.py ......                              [ 87%]
-tests\test_play_url.py .................                                 [100%]
+tests\test_request_log.py .....................                          [ 16%]
+tests\test_bucket_policy.py ..........                                   [ 23%]
+tests\test_app_surface.py .....                                          [ 27%]
+tests\test_presign_signature.py ........                                 [ 33%]
+tests\test_unsigned_bucket_access.py ......                              [ 38%]
+tests\test_config.py .................                                   [ 51%]
+tests\test_play_url.py .................                                 [ 64%]
+tests\test_docs_and_dependencies.py ........                             [ 70%]
+tests\test_rate_limit_redis.py ......                                    [ 74%]
+tests\test_migration.py ......                                           [ 79%]
+tests\test_stable_link.py ..................                             [ 93%]
+tests\test_rate_limit_postgres.py .........                              [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
@@ -31,7 +31,7 @@ tests\test_play_url.py .................                                 [100%]
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-====================== 131 passed, 2 warnings in 42.84s =======================
+====================== 131 passed, 2 warnings in 44.47s =======================
 C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 

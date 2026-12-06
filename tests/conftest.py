@@ -70,6 +70,14 @@ def environment():
     }
     for key, value in defaults.items():
         os.environ.setdefault(key, value)
+    # Credentials must match what the signature tests verify with, regardless of
+    # whatever the host machine exports; tests never talk to a real bucket.
+    os.environ["PODCAST_S3_ACCESS_KEY_ID"] = DEFAULT_ACCESS_KEY
+    os.environ["PODCAST_S3_SECRET_ACCESS_KEY"] = DEFAULT_SECRET_KEY
+    os.environ["PODCAST_S3_BUCKET"] = "podcast-private-test"
+    os.environ["PODCAST_S3_REGION"] = "us-east-1"
+    os.environ["PODCAST_S3_ENDPOINT_URL"] = "http://127.0.0.1:9999"
+    os.environ["PODCAST_IP_HASH_SALT"] = DEFAULT_SALT
     yield
 
 
