@@ -81,8 +81,9 @@ uvicorn 'app.main:create_app' --factory --host 127.0.0.1 --port 8000
 
 ### 测试
 
-测试不 mock HTTP：真 PostgreSQL 16.9 跑迁移与 SQL，真 moto S3 端点（回环 HTTP）验证
-「未签名访问被拒绝」，并用独立实现的 SigV4 校验器复核签名参数。
+测试不 mock HTTP：真 PostgreSQL 16 跑迁移与 SQL（本机验证用 16.2，CI 用 `postgres:16`
+服务容器），真 moto S3 端点（回环 HTTP）验证「未签名访问被拒绝」，并用独立实现的 SigV4
+校验器复核签名参数。
 
 ```bash
 export PODCAST_TEST_DSN='postgresql+psycopg://postgres@127.0.0.1:5432/podcast2712_test'

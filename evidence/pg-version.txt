@@ -1,11 +1,14 @@
 PostgreSQL server version:
-PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+PostgreSQL 16.2, compiled by Visual C++ build 1937, 64-bit
+
+server: temporary cluster on 127.0.0.1:55433 (initdb -U postgres -A trust -E UTF8)
 
 migration revision in the test database:
 [('2712a1',)]
 
 alembic current output:
-2712a1 (head)
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2712a1 (head)
 
+generated_at: 2026-12-13T03:35:17Z

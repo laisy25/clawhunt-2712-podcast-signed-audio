@@ -46,7 +46,7 @@ def main() -> int:
 
     transcript = read("http-transcript.txt")
     check("http-transcript.txt: live uvicorn run",
-          "uvicorn" in transcript and "PostgreSQL 16.9" in transcript)
+          "uvicorn" in transcript and "PostgreSQL 16" in transcript)
     check("http-transcript.txt: offline episode is 404",
           "offline episode returns 404 immediately" in transcript)
     check("http-transcript.txt: 61st request is 429",
@@ -57,7 +57,7 @@ def main() -> int:
           "17/17 checks passed" in transcript)
 
     pg = read("pg-version.txt")
-    check("pg-version.txt: PostgreSQL 16 recorded", "16.9" in pg)
+    check("pg-version.txt: PostgreSQL 16 recorded", "PostgreSQL 16" in pg)
 
     migration = read("migration.txt")
     check("migration.txt: revision 2712a1 applied and rolled back",

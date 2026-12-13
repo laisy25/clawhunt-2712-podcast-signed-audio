@@ -6,3 +6,4 @@ venv/
 *.egg-info/
 .evidence-tmp/
 .coverage
+evidence/uvicorn.log

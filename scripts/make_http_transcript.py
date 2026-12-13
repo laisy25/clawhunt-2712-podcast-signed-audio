@@ -166,9 +166,10 @@ def main(argv=None) -> int:
             say("   redirect target points straight at the private bucket "
                 f"({urlsplit(location).netloc}{urlsplit(location).path}); the app never "
                 "proxies audio bytes")
+            bucket = os.environ["PODCAST_S3_BUCKET"]
             check(
                 "redirect target is the private object, not an app route",
-                urlsplit(location).path == "/podcast-private-test/podcast/2026/founder-ep-012.mp3",
+                urlsplit(location).path == f"/{bucket}/podcast/2026/founder-ep-012.mp3",
             )
             say("   (the signed request actually reaching a live object store is recorded in")
             say("    evidence/unsigned-access.txt, where the probe follows it for real)")
