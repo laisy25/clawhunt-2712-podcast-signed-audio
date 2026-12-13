@@ -2,10 +2,18 @@
 
 Workflow `ci` (`.github/workflows/ci.yml`) runs on every push to `main`: a `postgres:16`
 service container, `alembic upgrade head`, then `python -m pytest` with
-`PODCAST_TEST_ADMIN_DSN` set, so all 132 tests run (including the disposable-database
+`PODCAST_TEST_ADMIN_DSN` set, so all 135 tests run (including the disposable-database
 migration tests and the moto S3 loopback tests).
 
 ## Green runs for the current code
+
+- run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/49066613015
+- head commit: `1bee2095034696488e1dcdf203fd60c17e814d4e` (empty object keys return 404, not 500; 135 tests)
+- event: push to `main`, conclusion: **success**
+
+- run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/49064509008
+- head commit: `dae2320a1df736b9f1c0f7e9b36ac5525a970c23` (CI evidence pointed at current runs)
+- event: push to `main`, conclusion: **success**
 
 - run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/49064243444
 - head commit: `ba41a9094a62d563b96ab90af4abd76d109890ed` (runnable repro path + evidence wording)
@@ -33,4 +41,4 @@ migration tests and the moto S3 loopback tests).
 
 Convention: a run always targets the commit that triggered it, so the run for the commit that
 carries this file is the next entry on the same Actions page.  The local equivalent of the
-suite (same 132 tests, PostgreSQL 16.2 on Windows) is `evidence/tests.txt`.
+suite (same 135 tests, PostgreSQL 16.2 on Windows) is `evidence/tests.txt`.
