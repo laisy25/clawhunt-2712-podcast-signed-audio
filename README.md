@@ -86,21 +86,34 @@ uvicorn 'app.main:create_app' --factory --host 127.0.0.1 --port 8000
 校验器复核签名参数。
 
 ```bash
-export PODCAST_TEST_DSN='postgresql+psycopg://postgres@127.0.0.1:5432/podcast2712_test'
+# 1) 库与账号：pytest 用 PODCAST_TEST_DSN，应用/迁移/证据脚本用 PODCAST_DSN
 export PODCAST_TEST_ADMIN_DSN='postgresql+psycopg://postgres@127.0.0.1:5432/postgres'
+export PODCAST_DSN='postgresql+psycopg://postgres@127.0.0.1:5432/podcast2712_test'
+export PODCAST_TEST_DSN="$PODCAST_DSN"
+
+# 2) 对象存储与限流（证据脚本读的是这套应用环境，不是 pytest 那一套）
 export PODCAST_S3_BUCKET='podcast-private-test'
 export PODCAST_S3_REGION='us-east-1'
-export PODCAST_S3_ENDPOINT_URL='http://127.0.0.1:9999'
+export PODCAST_S3_ENDPOINT_URL='http://127.0.0.1:9999'   # 占位即可：签名只生成不拉取，拉取类用例各用回环 moto 端点
 export PODCAST_S3_ACCESS_KEY_ID='AKIATESTKEY0000001'
 export PODCAST_S3_SECRET_ACCESS_KEY='test-secret-key-0000000000000000000000001'
 export PODCAST_IP_HASH_SALT='unit-test-salt-not-for-production'
-python -m alembic upgrade head
-python -m pytest
-python scripts/unsigned_access_probe.py --out evidence/unsigned-access.txt
-python scripts/make_http_transcript.py --out evidence/http-transcript.txt
+# 证据脚本会自带 X-Forwarded-For 并断言日志里是 /24，所以要显式打开
+export PODCAST_TRUST_PROXY='true'
+
+# 3) 建表 → 测试 → 证据
+python -m alembic upgrade head                # 读 PODCAST_DSN，缺了会直接报错
+python -m pytest                              # 末行应为 "132 passed"
+python scripts/unsigned_access_probe.py --dsn "$PODCAST_DSN" --out evidence/unsigned-access.txt
+python scripts/make_http_transcript.py --dsn "$PODCAST_DSN" --out evidence/http-transcript.txt
+python scripts/verify_evidence.py             # 末行应为 "16/16 evidence checks passed"
 ```
 
-`PODCAST_TEST_ADMIN_DSN` 只给迁移测试建/删临时库用；不给就跳过那几条。
+Windows PowerShell 里把 `export X='v'` 换成 `$env:X='v'`，其余命令相同。
+
+- `PODCAST_TEST_ADMIN_DSN` 只给迁移测试建/删临时库用；不给就跳过 6 条（`126 passed, 6 skipped`）。
+- 两个证据脚本和 `alembic` 读的是 `PODCAST_DSN`，不是 `PODCAST_TEST_DSN`；`PODCAST_DSN` 指向的库
+  必须已经 `alembic upgrade head`（上面第 3 步的顺序就是这个原因）。两个脚本都接受 `--dsn` 覆盖。
 
 ## 3.1 环境变量一览
 
@@ -145,6 +158,18 @@ python scripts/render_bucket_policy.py --bucket memberspace-podcast-prod \
 放行），效果等价。测试日志见 `evidence/unsigned-access.txt`：未签名 `GET` 返回 `403
 AccessDenied`，带签名 `GET` 返回 `200` 与正确 `Content-Type`。
 
+证据链的三层边界（别把它读成「真桶已验」）：
+
+1. **拒绝未签名请求**是在真实 HTTP 层测的：moto 起在回环上，未签名 `GET`/`HEAD` 返回 `403` 且
+   0 字节（`tests/test_unsigned_bucket_access.py`、`scripts/unsigned_access_probe.py`）。
+2. **签名本身是否有效**不能靠 moto：moto 不校验 SigV4，连把 `X-Amz-Signature` 换成 64 个 0 都
+   仍返回 `200`。所以这一点由 `scripts/verify_presign.py` 自己重算 canonical request 与 HMAC
+   链来证明（篡改 `X-Amz-Expires` 必须失败），不依赖存储端。
+3. **桶策略是否生效**没有在本地端点上执行：`deploy/bucket-policy-private.json` 是被**静态**
+   断言（渲染后的 JSON 里有那条 `Deny`、没有 `Principal: *` 的 `Allow`、`Allow` 只到
+   `podcast/*`），不包含 moto 加载策略后的行为验证。上真桶时需要用客户 AK/SK 执行
+   `put-bucket-policy` 与 `put-public-access-block`，再重跑一次探针，才算「策略已生效」。
+
 ## 5. 请求日志与收听量粗估
 
 `podcast_request_log` 每条记录：`requested_at`、`slug`、`status_code`、`ip_masked`（IPv4 前三段
@@ -169,6 +194,9 @@ AccessDenied`，带签名 `GET` 返回 `200` 与正确 `Content-Type`。
   的多设备，也可能把不同用户合并。
 - 限流按 IP，共享出口（企业 NAT、运营商 CGNAT）可能让正常用户一起被 429；必要时把
   `PODCAST_RATE_LIMIT_PER_MINUTE` 调高，或在网关层按 API Key 再限一层。
+- `PODCAST_TRUST_PROXY=true` 时只取 `X-Forwarded-For` 的**第一跳**。如果入口网关是**追加**而不是
+  覆写这个头，客户端可以自己写第一跳、每次请求换一个桶，等于绕过限流；所以打开这个开关前必须
+  在网关上确认它是覆写（同理 `X-Real-IP`），否则保持 `false` 并接受「所有请求共用一个桶」。
 - 签名凭证一旦泄漏，攻击者可自行签发链接直到轮换；凭证只从环境变量读，轮换需重启进程。
 - `PODCAST_TRUST_PROXY=false` 时，请求方自带的 `X-Forwarded-For` 会被忽略（默认安全）；
   反向代理部署必须显式打开，否则所有请求会共用代理 IP 的限流桶。

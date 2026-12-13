@@ -8,13 +8,20 @@ Starts an S3-compatible endpoint (moto) on loopback, uploads one object, then:
 4. the independent SigV4 verifier accepts the link and rejects a tampered one;
 5. the bucket policy / block-public-access examples contain the anti-hotlink denies.
 
-    python scripts/unsigned_access_probe.py --out evidence/unsigned-access.txt
+    python scripts/unsigned_access_probe.py --dsn "$PODCAST_DSN" --out evidence/unsigned-access.txt
+
+The probe reads the *application* environment (not the pytest one): ``--dsn`` or
+``PODCAST_DSN`` selects the database, and the S3/limiter variables are the same
+ones the service uses.  ``PODCAST_TRUST_PROXY`` is defaulted to ``true`` because
+the probe sends an ``X-Forwarded-For`` header and asserts that the logged address
+is masked to /24.
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
 import datetime as dt
+import os
 import socket
 import sys
 import uuid
@@ -29,7 +36,7 @@ from botocore.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
-from app.core.config import Settings  # noqa: E402
+from app.core.config import ConfigError, Settings  # noqa: E402
 from app.core.db import make_engine, make_session_factory  # noqa: E402
 from app.core.models import Episode, RequestLog, RateLimitCounter  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -78,8 +85,28 @@ def main(argv=None) -> int:
 
     from moto.server import ThreadedMotoServer
 
-    settings = Settings.from_env()
-    dsn = args.dsn or settings.dsn
+    dsn = args.dsn or os.environ.get("PODCAST_DSN")
+    if not dsn:
+        parser.error("--dsn or PODCAST_DSN is required")
+    # The probe owns these two: the DSN comes from --dsn, and it always presents a
+    # forwarded address, so the trusted-proxy switch has to be on for the masking
+    # assertion at the end of the run.
+    os.environ["PODCAST_DSN"] = dsn
+    os.environ.setdefault("PODCAST_TRUST_PROXY", "true")
+    try:
+        settings = Settings.from_env()
+    except ConfigError as exc:
+        print(
+            f"configuration error: {exc}\n"
+            "the probe needs the application environment, e.g.\n"
+            "  PODCAST_S3_BUCKET=podcast-private-test PODCAST_S3_REGION=us-east-1\n"
+            "  PODCAST_S3_ACCESS_KEY_ID=... PODCAST_S3_SECRET_ACCESS_KEY=...\n"
+            "  PODCAST_IP_HASH_SALT=...\n"
+            "and PODCAST_DSN (or --dsn) pointing at a database that already ran"
+            " 'alembic upgrade head'.  See README section 3.",
+            file=sys.stderr,
+        )
+        return 2
     port = free_port()
     endpoint = f"http://127.0.0.1:{port}"
     server = ThreadedMotoServer(ip_address="127.0.0.1", port=port, verbose=False)
@@ -219,7 +246,8 @@ def main(argv=None) -> int:
             == "AWS4-HMAC-SHA256"
         ]
         check(
-            "bucket policy denies reads without a SigV4 query signature",
+            "bucket policy example denies reads without a SigV4 query signature"
+            " (static check of the rendered JSON)",
             bool(signature_guard),
             f"statement={signature_guard[0]['Sid'] if signature_guard else 'missing'}",
         )
@@ -231,7 +259,7 @@ def main(argv=None) -> int:
         check("bucket policy has no public Allow", not public_allow, f"{len(public_allow)} found")
         block = load_block_public_access()
         check(
-            "block public access enables all four switches",
+            "block public access enables all four switches (static check)",
             all(block.values()),
             ", ".join(f"{key}={value}" for key, value in block.items()),
         )
@@ -269,8 +297,12 @@ def main(argv=None) -> int:
     say()
     say(f"summary: {passed}/{len(checks)} checks passed")
     say("note: the local S3-compatible endpoint (moto) does not verify SigV4 signatures;")
-    say("      signature forgery is therefore proven with the independent verifier")
+    say("      it even accepts a URL whose X-Amz-Signature has been replaced by 64 zeros,")
+    say("      so signature forgery is proven with the independent verifier")
     say("      in scripts/verify_presign.py, not by asking the object store.")
+    say("note: the bucket-policy and block-public-access checks above only assert the")
+    say("      JSON we ship; the local endpoint never loads them.  Proving the policy is")
+    say("      enforced needs a run against the customer bucket after put-bucket-policy.")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
