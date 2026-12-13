@@ -5,7 +5,15 @@ service container, `alembic upgrade head`, then `python -m pytest` with
 `PODCAST_TEST_ADMIN_DSN` set, so all 132 tests run (including the disposable-database
 migration tests and the moto S3 loopback tests).
 
-## Green run for the current code
+## Green runs for the current code
+
+- run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/49064243444
+- head commit: `ba41a9094a62d563b96ab90af4abd76d109890ed` (runnable repro path + evidence wording)
+- event: push to `main`, conclusion: **success**
+
+- run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/49062495444
+- head commit: `94d5f342843b475cc2cf8e5db8e2dad2402f7436` (full re-verification on PostgreSQL 16.2)
+- event: push to `main`, conclusion: **success**
 
 - run: https://github.com/laisy25/clawhunt-2712-podcast-signed-audio/actions/runs/47600542129
 - head commit: `ef510683ae232e9f99a23764f6cf57efb1e9a10a`
@@ -23,6 +31,6 @@ migration tests and the moto S3 loopback tests).
 | 47599852992 | `182ad3c8b7c5` | credential pinning (131 tests) | success |
 | 47599501530 | `baff2610cc3c` | first push, before credential pinning | failure |
 
-The run triggered by the evidence-refresh commit that carries this file is the next entry on
-the same Actions page; the local equivalent of the suite (same 132 tests, PostgreSQL 16.2 on
-Windows) is `evidence/tests.txt`.
+Convention: a run always targets the commit that triggered it, so the run for the commit that
+carries this file is the next entry on the same Actions page.  The local equivalent of the
+suite (same 132 tests, PostgreSQL 16.2 on Windows) is `evidence/tests.txt`.
