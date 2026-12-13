@@ -1,6 +1,6 @@
 podcast audio delivery - live HTTP transcript
-generated_at: 2026-12-13T03:58:12.949004+00:00
-server: uvicorn http://127.0.0.1:62659 (app.main:create_app --factory)
+generated_at: 2026-12-13T04:25:15.669210+00:00
+server: uvicorn http://127.0.0.1:52340 (app.main:create_app --factory)
 database: PostgreSQL 16.2
 
 [PASS] service starts and /healthz answers
@@ -23,7 +23,7 @@ database: PostgreSQL 16.2
 [PASS] soft-deleted episode returns 404
 6) 57 further requests from 198.51.100.23: [302] (57 requests)
 [PASS] requests 3-60 from the same IP are all 302
-7) 61st request from the same IP: HTTP 429  Retry-After=46 X-RateLimit-Remaining=0
+7) 61st request from the same IP: HTTP 429  Retry-After=43 X-RateLimit-Remaining=0
 [PASS] 61st request in the minute is 429
 8) same link from a different IP: HTTP 302
 [PASS] a different IP is not affected
@@ -31,9 +31,9 @@ database: PostgreSQL 16.2
 [PASS] unknown slug returns 404
 
 request log rows: 62  rate-limit hits recorded: 63
-  log sample: slug=founder-ep-012 status=302 ip_masked=198.51.100.0/24 ua='AppleCoreMedia/1.0' at=2026-12-13 11:58:14.034812+08:00
-  log sample: slug=founder-ep-013 status=404 ip_masked=198.51.100.0/24 ua='python-httpx/0.28.1' at=2026-12-13 11:58:14.091584+08:00
-  log sample: slug=founder-ep-014 status=404 ip_masked=198.51.100.0/24 ua='python-httpx/0.28.1' at=2026-12-13 11:58:14.102239+08:00
+  log sample: slug=founder-ep-012 status=302 ip_masked=198.51.100.0/24 ua='AppleCoreMedia/1.0' at=2026-12-13 12:25:16.634121+08:00
+  log sample: slug=founder-ep-013 status=404 ip_masked=198.51.100.0/24 ua='python-httpx/0.28.1' at=2026-12-13 12:25:16.691760+08:00
+  log sample: slug=founder-ep-014 status=404 ip_masked=198.51.100.0/24 ua='python-httpx/0.28.1' at=2026-12-13 12:25:16.703068+08:00
 [PASS] every logged address is masked to /24 or /48
 [PASS] no raw client address is stored
 [PASS] 302 and 404 requests are logged, 429 is not -- rows=62 302=59 404=3 429=0

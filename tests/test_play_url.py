@@ -135,3 +135,11 @@ def test_signature_is_present_in_the_returned_url(client, episode_factory):
     assert query["X-Amz-Algorithm"] == ["AWS4-HMAC-SHA256"]
     assert query["X-Amz-SignedHeaders"] == ["host"]
     assert len(query["X-Amz-Signature"][0]) == 64
+
+
+def test_empty_object_key_is_not_playable(client, episode_factory):
+    """An empty key is not "present": the endpoint must 404, never 500."""
+    episode = episode_factory(audio_object_key="")
+    response = client.get(PLAY_URL.format(episode["id"]))
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "episode_not_found"

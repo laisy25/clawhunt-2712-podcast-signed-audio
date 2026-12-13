@@ -11,7 +11,7 @@ import datetime as dt
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..core.config import Settings
@@ -54,6 +54,7 @@ def _playable_statement():
         Episode.status == "published",
         Episode.hosting_mode == "self_hosted",
         Episode.audio_object_key.is_not(None),
+        func.length(func.trim(Episode.audio_object_key)) > 0,
     )
 
 

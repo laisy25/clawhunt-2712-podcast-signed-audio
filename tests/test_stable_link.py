@@ -133,3 +133,13 @@ def test_unpublished_status_never_reveals_a_location(client, episode_factory, st
     response = client.get(STABLE.format(f"{episode['slug']}.mp3"), follow_redirects=False)
     assert response.status_code == 404
     assert "location" not in {k.lower() for k in response.headers}
+
+
+@pytest.mark.parametrize("key", ["", "   "])
+def test_empty_or_whitespace_object_key_returns_404(client, episode_factory, key):
+    """Empty keys are treated as unavailable, not signed (which would 500)."""
+    episode = episode_factory(audio_object_key=key)
+    response = client.get(STABLE.format(f"{episode['slug']}.mp3"), follow_redirects=False)
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "episode_not_found"
+    assert "location" not in {k.lower() for k in response.headers}

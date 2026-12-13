@@ -39,7 +39,7 @@ enclosure 与外部播客平台一个**稳定外链**，每次请求 302 到新�
   `Content-Type: audio/mpeg`（跟随节目的扩展名/`content_type`）、`Cache-Control: no-store`
   和 `X-RateLimit-*`；
 - 节目 `offline`、软删除、`hosting_mode = external`、扩展名不符、slug 不存在：立即 `404`，
-  不带 `Location`；
+  不带 `Location`；对象键为空或全空白也按不可播放处理（`404`，不会走到签名失败）；
 - 同一 IP 每分钟超过 60 次：`429`，带 `Retry-After`、`X-RateLimit-Limit/Remaining/Reset`。
 
 `ext` 与节目登记的 `audio_ext` 忽略大小写比对，避免 `EP01.MP3` 这类抓取器写法失效。
@@ -103,7 +103,7 @@ export PODCAST_TRUST_PROXY='true'
 
 # 3) 建表 → 测试 → 证据
 python -m alembic upgrade head                # 读 PODCAST_DSN，缺了会直接报错
-python -m pytest                              # 末行应为 "132 passed"
+python -m pytest                              # 末行应为 "135 passed"
 python scripts/unsigned_access_probe.py --dsn "$PODCAST_DSN" --out evidence/unsigned-access.txt
 python scripts/make_http_transcript.py --dsn "$PODCAST_DSN" --out evidence/http-transcript.txt
 python scripts/verify_evidence.py             # 末行应为 "16/16 evidence checks passed"
@@ -111,7 +111,7 @@ python scripts/verify_evidence.py             # 末行应为 "16/16 evidence che
 
 Windows PowerShell 里把 `export X='v'` 换成 `$env:X='v'`，其余命令相同。
 
-- `PODCAST_TEST_ADMIN_DSN` 只给迁移测试建/删临时库用；不给就跳过 6 条（`126 passed, 6 skipped`）。
+- `PODCAST_TEST_ADMIN_DSN` 只给迁移测试建/删临时库用；不给就跳过 6 条（`129 passed, 6 skipped`）。
 - 两个证据脚本和 `alembic` 读的是 `PODCAST_DSN`，不是 `PODCAST_TEST_DSN`；`PODCAST_DSN` 指向的库
   必须已经 `alembic upgrade head`（上面第 3 步的顺序就是这个原因）。两个脚本都接受 `--dsn` 覆盖。
 

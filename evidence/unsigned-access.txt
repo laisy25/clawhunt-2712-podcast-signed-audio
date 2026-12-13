@@ -1,6 +1,6 @@
 podcast audio delivery - private bucket probe
-generated_at: 2026-12-13T03:58:18.410844+00:00
-object store endpoint: http://127.0.0.1:60974 (moto, S3-compatible, loopback)
+generated_at: 2026-12-13T04:25:08.467811+00:00
+object store endpoint: http://127.0.0.1:52300 (moto, S3-compatible, loopback)
 bucket: podcast-private-probe   object: podcast/2026/probe-episode.mp3   bytes: 522
 
 [PASS] unsigned GET is rejected -- status=403 content-length=0
